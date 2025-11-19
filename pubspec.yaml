@@ -1,0 +1,24 @@
+name: kyc_poc_app
+description: "KYC SDK plug-and-play POC app"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.16.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Local KYC SDK package (path to the package folder)
+  kyc_sdk:
+    path: packages/kyc_sdk
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

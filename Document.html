@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>KYC SDK Plug & Play – Flutter POC (Full Technical & Functional Overview)</title>
+    <style>
+        body {
+          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          background: #0f172a;
+          margin: 0;
+          padding: 24px 0;
+          color: #111827;
+        }
+        .page {
+          max-width: 1120px;
+          margin: 0 auto;
+          background: #ffffff;
+          border-radius: 18px;
+          box-shadow: 0 22px 70px rgba(15, 23, 42, 0.40);
+          padding: 28px 36px 32px;
+        }
+        h1, h2, h3, h4 {
+          color: #0f172a;
+          letter-spacing: 0.02em;
+        }
+        h1 { font-size: 28px; margin-bottom: 6px; }
+        h2 { font-size: 22px; margin-top: 30px; border-bottom: 2px solid #e5e7eb; padding-bottom: 5px; }
+        h3 { font-size: 18px; margin-top: 22px; }
+        h4 { font-size: 15px; margin-top: 16px; }
+        p {
+          line-height: 1.6;
+          font-size: 14px;
+          margin: 4px 0 10px;
+        }
+        code {
+          background: #f3f4ff;
+          padding: 2px 5px;
+          border-radius: 4px;
+          font-size: 12px;
+        }
+        pre {
+          background: #020617;
+          color: #e5e7eb;
+          padding: 14px 16px;
+          border-radius: 10px;
+          font-size: 12px;
+          overflow-x: auto;
+          margin-top: 8px;
+          margin-bottom: 16px;
+        }
+        .tag {
+          display: inline-block;
+          font-size: 11px;
+          padding: 3px 8px;
+          border-radius: 999px;
+          background: #eff6ff;
+          color: #1d4ed8;
+          margin-right: 4px;
+          margin-bottom: 4px;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+          gap: 16px;
+          margin-top: 12px;
+        }
+        .card {
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          padding: 12px 14px;
+          background: #f9fafb;
+        }
+        .card h3 {
+          margin-top: 0;
+          margin-bottom: 4px;
+          font-size: 15px;
+        }
+        ul {
+          padding-left: 18px;
+          margin-top: 4px;
+          margin-bottom: 8px;
+        }
+        li {
+          font-size: 14px;
+          margin-bottom: 4px;
+        }
+        .table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 13px;
+          margin-top: 8px;
+        }
+        .table th, .table td {
+          border: 1px solid #e5e7eb;
+          padding: 6px 8px;
+          text-align: left;
+          vertical-align: top;
+        }
+        .table th {
+          background: #f9fafb;
+          font-weight: 600;
+        }
+        .callout {
+          border-left: 3px solid #4f46e5;
+          background: #f5f3ff;
+          padding: 10px 14px;
+          border-radius: 8px;
+          margin: 10px 0 16px;
+          font-size: 13px;
+        }
+        .pill-list span {
+          display: inline-block;
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: #eef2ff;
+          font-size: 11px;
+          margin: 2px 4px 2px 0;
+        }
+        .footer {
+          margin-top: 20px;
+          font-size: 11px;
+          color: #9ca3af;
+          text-align: right;
+        }
+        .toc a {
+          font-size: 13px;
+          text-decoration: none;
+          color: #4b5563;
+        }
+        .toc li {
+          margin-bottom: 2px;
+        }
+        .toc a:hover {
+          color: #111827;
+          text-decoration: underline;
+        }
+        .badge {
+          display: inline-block;
+          font-size: 11px;
+          padding: 2px 8px;
+          border-radius: 999px;
+          background: #ecfdf3;
+          color: #166534;
+          margin-left: 4px;
+        }
+        .mono {
+          font-family: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+          font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>KYC SDK Plug & Play – Flutter POC</h1>
+    <p>
+        <span class="tag">Flutter</span>
+        <span class="tag">Standalone SDK</span>
+        <span class="tag">KYC Verification</span>
+        <span class="tag">Photo Capture (Mock)</span>
+        <span class="tag">Mock APIs</span>
+        <span class="tag">Stakeholder Demo</span>
+    </p>
+    <p>
+        This document is a <strong>detailed technical and functional overview</strong> of the
+        <strong>KYC SDK Plug & Play POC</strong> built in Flutter. The goal is to demonstrate how
+        a host application can integrate a <strong>self-contained KYC SDK</strong> with:
+    </p>
+    <ul>
+        <li>Minimal integration effort (single entrypoint API)</li>
+        <li>Fully managed UI/flow for KYC verification & update</li>
+        <li>Mocked backend API calls (ready to be replaced with real services)</li>
+        <li>Photo capture step (mocked camera flow)</li>
+        <li>Lifecycle events and observability for analytics & logging</li>
+    </ul>
+
+    <!-- TABLE OF CONTENTS -->
+    <h2 id="toc">Table of Contents</h2>
+    <ul class="toc">
+        <li><a href="#objectives">1. Objectives</a></li>
+        <li><a href="#architecture">2. High-Level Architecture</a></li>
+        <li><a href="#structure">3. Project Structure & Modules</a></li>
+        <li><a href="#sdk-api">4. SDK Public API & Configuration</a></li>
+        <li><a href="#flow">5. KYC Flow – Functional Journey</a></li>
+        <li><a href="#events">6. Lifecycle Events & Observability</a></li>
+        <li><a href="#apis">7. Mock API Layer (Repository)</a></li>
+        <li><a href="#ui-details">8. UI Design & Screen-by-Screen Breakdown</a></li>
+        <li><a href="#host-app">9. Host App Integration & Demo Screen</a></li>
+        <li><a href="#run">10. How to Run the POC</a></li>
+        <li><a href="#extensibility">11. Extensibility & Next Steps</a></li>
+    </ul>
+
+    <!-- 1. OBJECTIVES -->
+    <h2 id="objectives">1. Objectives</h2>
+    <p>The POC is designed with the following concrete objectives:</p>
+    <ul>
+        <li>Build a <strong>standalone Flutter SDK</strong> for KYC verification/update that can be embedded into any Flutter app.</li>
+        <li>Show a <strong>complete KYC journey</strong> with:
+            <ul>
+                <li>Basic Details collection (Name, PAN, DOB)</li>
+                <li>Photo capture step (mocked selfie/document capture)</li>
+                <li>OTP verification</li>
+                <li>Success confirmation</li>
+            </ul>
+        </li>
+        <li>Encapsulate all KYC UI, navigation, and state inside the SDK, keeping the host app simple.</li>
+        <li>Provide <strong>typed lifecycle events</strong> (e.g., <code>userDataSubmitted</code>, <code>photoUploadSuccess</code>, <code>otpVerified</code>) for analytics/logging.</li>
+        <li>Use <strong>mocked backend APIs</strong> that can be replaced later with real HTTP services without changing the host app.</li>
+        <li>Deliver a **premium-looking, presentation-ready UI** suitable for stakeholder demos.</li>
+    </ul>
+
+    <!-- 2. ARCHITECTURE -->
+    <h2 id="architecture">2. High-Level Architecture</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>Host App – <code>kyc_poc_app</code></h3>
+            <ul>
+                <li>Standard Flutter app created via <code>flutter create</code>.</li>
+                <li>Responsible for:
+                    <ul>
+                        <li>App shell & navigation outside the KYC flow.</li>
+                        <li>Invoking the KYC SDK using a single method:
+                            <br/><code>KycSdk.startKycFlow(...)</code></li>
+                        <li>Listening to SDK lifecycle events via <code>onEvent</code>.</li>
+                        <li>Displaying an event log and last result on the demo home screen.</li>
+                    </ul>
+                </li>
+                <li>Knows nothing about internal screens/steps of the KYC journey.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h3>SDK – <code>kyc_sdk</code> (local package)</h3>
+            <ul>
+                <li>Lives under <code>packages/kyc_sdk</code> as a reusable Flutter package.</li>
+                <li>Exports:
+                    <ul>
+                        <li><code>KycSdk</code> – public entrypoint</li>
+                        <li><code>KycSdkConfig</code>, <code>KycMode</code>, <code>KycResult</code></li>
+                        <li><code>KycEvent</code>, <code>KycEventType</code></li>
+                    </ul>
+                </li>
+                <li>Contains:
+                    <ul>
+                        <li>All screens/widgets for the KYC flow.</li>
+                        <li>Mock repository for backend simulation.</li>
+                        <li>Lifecycle event emission to the host.</li>
+                        <li>Configuration-driven theming (primary/accent color).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>2.1 Logical Flow</h3>
+    <pre class="mono">
+Host App
+  |
+  |-- calls KycSdk.startKycFlow(context, config: KycSdkConfig(...))
+  |
+  |-- SDK pushes full-screen KYCFlowScreen (Navigator.push)
+          |
+          |-- Step 0: Basic Details (validate & submit)
+          |-- Step 1: Photo Capture (mock camera + upload)
+          |-- Step 2: OTP Verification
+          |-- Step 3: Result (success screen)
+          |
+          |-- On Done / Cancel -> Navigator.pop(KycResult)
+  |
+  |-- Host receives Future&lt;KycResult&gt; + onCompleted callback
+  |-- Host observes all intermediate events via onEvent(KycEvent)
+    </pre>
+
+    <!-- 3. STRUCTURE -->
+    <h2 id="structure">3. Project Structure & Modules</h2>
+
+    <h3>3.1 Directory Layout</h3>
+    <pre class="mono">
+kyc_poc_app/
+  pubspec.yaml              # depends on kyc_sdk local package
+  lib/
+    main.dart               # Host demo screen + event log
+
+  packages/
+    kyc_sdk/
+      pubspec.yaml
+      lib/
+        kyc_sdk.dart        # library export
+        src/
+          kyc_sdk_config.dart   # config, enums, event & result models
+          kyc_sdk_api.dart      # public startKycFlow API
+          kyc_repository.dart   # mock API layer
+          ui/
+            kyc_flow_screen.dart    # main orchestrating screen
+            steps/
+              basic_details_step.dart
+              photo_capture_step.dart
+              otp_step.dart
+              result_step.dart
+            widgets/
+              kyc_header.dart
+              kyc_step_indicator.dart
+              kyc_info_banner.dart
+              kyc_status_pill.dart
+              kyc_footer.dart
+    </pre>
+
+    <h3>3.2 Key Modules</h3>
+    <table class="table">
+        <tr>
+            <th>File</th>
+            <th>Responsibility</th>
+        </tr>
+        <tr>
+            <td><code>kyc_sdk.dart</code></td>
+            <td>Library entrypoint; exports the public SDK types.</td>
+        </tr>
+        <tr>
+            <td><code>kyc_sdk_config.dart</code></td>
+            <td>Defines <code>KycMode</code>, <code>KycResult</code>, <code>KycEvent</code>, <code>KycEventType</code>, and <code>KycSdkConfig</code>.</td>
+        </tr>
+        <tr>
+            <td><code>kyc_sdk_api.dart</code></td>
+            <td>Implements <code>KycSdk.startKycFlow</code>; wires config + repository into <code>KycFlowScreen</code>; handles push/pop + final event emission.</td>
+        </tr>
+        <tr>
+            <td><code>kyc_repository.dart</code></td>
+            <td>Mock API layer with <code>KycUserData</code>, <code>KycPhoto</code>, <code>KycBackendResponse</code>, and methods to simulate backend interactions.</td>
+        </tr>
+        <tr>
+            <td><code>ui/kyc_flow_screen.dart</code></td>
+            <td>Main stateful KYC controller screen – manages steps, state, and integrates with repository & events.</td>
+        </tr>
+        <tr>
+            <td><code>ui/steps/*.dart</code></td>
+            <td>Individual step UIs (Basic, Photo, OTP, Result) – pure UI + callbacks.</td>
+        </tr>
+        <tr>
+            <td><code>ui/widgets/*.dart</code></td>
+            <td>Reusable UI components – header, step indicator, info banners, status pill, footer.</td>
+        </tr>
+        <tr>
+            <td><code>lib/main.dart</code> (host)</td>
+            <td>Demonstration home screen, buttons to start VC & Update flows, real-time event log panel.</td>
+        </tr>
+    </table>
+
+    <!-- 4. SDK API -->
+    <h2 id="sdk-api">4. SDK Public API & Configuration</h2>
+
+    <h3>4.1 Library Export</h3>
+    <p>The SDK exposes the following from <code>kyc_sdk.dart</code>:</p>
+    <pre class="mono">
+library kyc_sdk;
+
+export 'src/kyc_sdk_config.dart';
+export 'src/kyc_sdk_api.dart';
+    </pre>
+
+    <h3>4.2 Public Entry API</h3>
+    <pre class="mono">
+Future&lt;KycResult&gt; KycSdk.startKycFlow(
+  BuildContext context, {
+  required KycSdkConfig config,
+})
+    </pre>
+
+    <p>Called by the host app to initiate either a <strong>verification</strong> or <strong>update</strong> flow.</p>
+
+    <h3>4.3 Configuration: <code>KycSdkConfig</code></h3>
+    <p><code>KycSdkConfig</code> is the main configuration object host passes into the SDK:</p>
+    <ul>
+        <li><code>String userId</code> – host-provided user identifier.</li>
+        <li><code>KycMode mode</code> – either:
+            <ul>
+                <li><code>KycMode.verify</code> – KYC verification flow.</li>
+                <li><code>KycMode.update</code> – KYC update flow (also simulates fetching existing status).</li>
+            </ul>
+        </li>
+        <li><code>Color primaryColor</code> – brand primary color for SDK UI.</li>
+        <li><code>Color accentColor</code> – accent/secondary color for gradients and key highlights.</li>
+        <li><code>void Function(KycEvent)? onEvent</code> – lifecycle callback called on every event.</li>
+        <li><code>void Function(KycResult)? onCompleted</code> – convenience callback on final completion.</li>
+    </ul>
+
+    <h3>4.4 Result Model: <code>KycResult</code></h3>
+    <ul>
+        <li><code>bool success</code> – whether the flow ended in success (verified/updated) or not.</li>
+        <li><code>String message</code> – final user-facing/system message.</li>
+    </ul>
+
+    <h3>4.5 Usage in Host App</h3>
+    <pre class="mono">
+final result = await KycSdk.startKycFlow(
+  context,
+  config: KycSdkConfig(
+    userId: 'USER_12345',
+    mode: KycMode.verify,
+    primaryColor: const Color(0xFF1D3557),
+    accentColor: const Color(0xFFE63946),
+    onEvent: (event) {
+      // used for event log in demo
+    },
+    onCompleted: (result) {
+      // additional handling if needed
+    },
+  ),
+);
+    </pre>
+
+    <!-- 5. FLOW -->
+    <h2 id="flow">5. KYC Flow – Functional Journey</h2>
+
+    <h3>5.1 Step Overview</h3>
+    <ol>
+        <li><strong>Step 0 – Basic Details</strong>
+            <ul>
+                <li>Input: Full Name, PAN, Date of Birth.</li>
+                <li>Local validation: required fields, PAN length = 10, DOB required.</li>
+                <li>On continue:
+                    <ul>
+                        <li>Mock API <code>submitUserData</code> is called.</li>
+                        <li>Events:
+                        <li><code>userDataSubmitted</code></li>
+                        <li><code>userDataAccepted</code> or <code>userDataRejected</code></li>
+                </li>
+            </ul>
+        </li>
+        <li>Success ⇒ move to Step 1 (Photo Capture).</li>
+        </ul>
+        </li>
+
+        <li><strong>Step 1 – Photo Capture (Mock)</strong>
+            <ul>
+                <li>Explains this is a simulated photo flow for the POC.</li>
+                <li>Button: <code>Capture Photo (Mock)</code>
+                    <ul>
+                        <li>Sets <code>_hasCapturedPhoto = true</code>.</li>
+                        <li>Updates info banner: "Photo captured (mock). Ready to upload."</li>
+                        <li>Events:
+                            <ul>
+                                <li><code>photoCaptureStarted</code></li>
+                                <li><code>photoCaptured</code></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li>CTA: <code>Upload & Continue</code>
+                    <ul>
+                        <li>Requires a captured photo.</li>
+                        <li>Calls mock API <code>uploadPhoto</code>.</li>
+                        <li>Events:
+                            <ul>
+                                <li><code>photoUploadStarted</code></li>
+                                <li><code>photoUploadSuccess</code> or <code>photoUploadFailed</code></li>
+                                <li><code>otpRequested</code> (on success – transitioning to OTP step)</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </li>
+                <li>Success ⇒ move to Step 2 (OTP).</li>
+            </ul>
+        </li>
+
+        <li><strong>Step 2 – OTP Verification</strong>
+            <ul>
+                <li>Informs the user OTP is sent to a masked mobile number.</li>
+                <li>Input: 6-digit OTP.</li>
+                <li>Mock rule:
+                    <ul>
+                        <li><code>123456</code> = success</li>
+                        <li>anything else = failure</li>
+                    </ul>
+                </li>
+                <li>Calls mock API <code>verifyOtp</code>.</li>
+                <li>Events:
+                    <ul>
+                        <li><code>otpRequested</code> (verification call)</li>
+                        <li><code>otpVerified</code> or <code>otpFailed</code></li>
+                    </ul>
+                </li>
+                <li>Success ⇒ move to Step 3 (Result).</li>
+            </ul>
+        </li>
+
+        <li><strong>Step 3 – Result</strong>
+            <ul>
+                <li>For <code>KycMode.verify</code>:
+                    <ul>
+                        <li>Title: "KYC Verified"</li>
+                        <li>Message: "Your KYC verification is complete. You are now ready to invest."</li>
+                    </ul>
+                </li>
+                <li>For <code>KycMode.update</code>:
+                    <ul>
+                        <li>Title: "KYC Updated"</li>
+                        <li>Message: "Your KYC details have been successfully updated."</li>
+                    </ul>
+                </li>
+                <li>CTA: <strong>Done</strong>
+                    <ul>
+                        <li>Closes the SDK screen with <code>Navigator.pop(KycResult)</code>.</li>
+                        <li>Events: <code>completed</code></li>
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ol>
+
+    <h3>5.2 Cancel / Close Behaviour</h3>
+    <ul>
+        <li>User can cancel from:
+            <ul>
+                <li>Close icon in header (X).</li>
+                <li>Cancel button on Basic Details step.</li>
+            </ul>
+        </li>
+        <li>In such cases:
+            <ul>
+                <li><code>KycResult(success: false, message: 'User cancelled KYC flow.')</code> is returned.</li>
+                <li>Event: <code>cancelled</code> emitted.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 6. EVENTS -->
+    <h2 id="events">6. Lifecycle Events & Observability</h2>
+
+    <h3>6.1 Event Types</h3>
+    <div class="pill-list">
+        <span>initialized</span>
+        <span>screenOpened</span>
+        <span>existingStatusFetched</span>
+        <span>userDataSubmitted</span>
+        <span>userDataAccepted</span>
+        <span>userDataRejected</span>
+        <span>photoCaptureStarted</span>
+        <span>photoCaptured</span>
+        <span>photoUploadStarted</span>
+        <span>photoUploadSuccess</span>
+        <span>photoUploadFailed</span>
+        <span>otpRequested</span>
+        <span>otpVerified</span>
+        <span>otpFailed</span>
+        <span>completed</span>
+        <span>cancelled</span>
+        <span>error</span>
+    </div>
+
+    <h3>6.2 Event Payload: <code>KycEvent</code></h3>
+    <ul>
+        <li><code>KycEventType type</code> – which phase triggered this event.</li>
+        <li><code>String message</code> – human-readable description.</li>
+        <li><code>DateTime timestamp</code> – creation timestamp.</li>
+        <li><code>Map&lt;String, dynamic&gt;? meta</code> – optional metadata (e.g., PAN masked, etc.).</li>
+    </ul>
+
+    <h3>6.3 Typical Event Flow (Happy Path)</h3>
+    <pre class="mono">
+initialized
+screenOpened
+existingStatusFetched      (only in update mode)
+userDataSubmitted
+userDataAccepted
+photoCaptureStarted
+photoCaptured
+photoUploadStarted
+photoUploadSuccess
+otpRequested               (when moving to OTP)
+otpRequested               (when verifying OTP)
+otpVerified
+completed                  (after Done)
+    </pre>
+
+    <div class="callout">
+        In the POC host app, every <code>KycEvent</code> received via <code>onEvent</code>
+        is shown in a scrolling event log panel and printed to console. This gives stakeholders
+        full visibility into how the SDK behaves at each step.
+    </div>
+
+    <!-- 7. MOCK APIS -->
+    <h2 id="apis">7. Mock API Layer (Repository)</h2>
+
+    <h3>7.1 Data Models</h3>
+    <ul>
+        <li><code>KycUserData</code>
+            <ul>
+                <li><code>fullName</code> – user name.</li>
+                <li><code>pan</code> – PAN string.</li>
+                <li><code>dob</code> – date of birth.</li>
+            </ul>
+        </li>
+        <li><code>KycPhoto</code>
+            <ul>
+                <li><code>id</code> – internal ID (e.g., <code>mock-selfie-USER_12345</code>).</li>
+                <li><code>description</code> – simple label of the photo.</li>
+            </ul>
+        </li>
+        <li><code>KycBackendResponse</code>
+            <ul>
+                <li><code>success</code> – boolean flag.</li>
+                <li><code>message</code> – user-facing/system message.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h3>7.2 Methods</h3>
+    <table class="table">
+        <tr>
+            <th>Method</th>
+            <th>Simulation Logic</th>
+            <th>Used In Step</th>
+        </tr>
+        <tr>
+            <td><code>fetchExistingKycStatus(String userId)</code></td>
+            <td>
+                Waits ~600 ms and returns success message<br/>
+                <em>"Existing KYC record found for user &lt;userId&gt; (mocked)."</em>
+            </td>
+            <td>On initialization in <code>KycMode.update</code></td>
+        </tr>
+        <tr>
+            <td><code>submitUserData(KycUserData data)</code></td>
+            <td>
+                Waits ~900 ms; accepts only if <code>PAN.length == 10</code>.<br/>
+                Otherwise returns failure.<br/>
+                Success message: <em>"User data validated. Proceeding to photo capture (mocked)."</em>
+            </td>
+            <td>After Basic Details step</td>
+        </tr>
+        <tr>
+            <td><code>uploadPhoto(KycPhoto photo)</code></td>
+            <td>
+                Waits ~800 ms; always returns success in POC.<br/>
+                Message includes photo description.
+            </td>
+            <td>After Photo capture step (Upload & Continue)</td>
+        </tr>
+        <tr>
+            <td><code>verifyOtp(String otp)</code></td>
+            <td>
+                Waits ~900 ms; OTP <code>123456</code> = success, others = failure + hint.<br/>
+                Success: <em>"KYC verification successful (mocked)."</em>
+            </td>
+            <td>OTP step</td>
+        </tr>
+    </table>
+
+    <p>All these methods use <code>Future.delayed</code> to simulate realistic network latency.</p>
+
+    <!-- 8. UI DETAILS -->
+    <h2 id="ui-details">8. UI Design & Screen-by-Screen Breakdown</h2>
+
+    <h3>8.1 Main SDK Shell: <code>KycFlowScreen</code></h3>
+    <ul>
+        <li><strong>Background</strong>: Vertical gradient using <code>primaryColor</code> at top and white at bottom.</li>
+        <li><strong>Center Card</strong>:
+            <ul>
+                <li>Rounded corners (28px), subtle shadow.</li>
+                <li>Horizontal padding: 20, vertical: 20–24.</li>
+            </ul>
+        </li>
+        <li>Layout inside card:
+            <ol>
+                <li><code>KycHeader</code> – title, subtitle, shield icon, close button.</li>
+                <li><code>KycStepIndicator</code> – 4 steps: Details, Photo, OTP, Done.</li>
+                <li>Optional linear loader when fetching existing status.</li>
+                <li>Status/info banners:
+                    <ul>
+                        <li>Existing KYC info (update mode).</li>
+                        <li>Last lifecycle event in a pill.</li>
+                        <li>Info & error banners.</li>
+                    </ul>
+                </li>
+                <li>Animated step content (switch between steps).</li>
+                <li><code>KycFooter</code> – version & SDK branding.</li>
+            </ol>
+        </li>
+    </ul>
+
+    <h3>8.2 Components</h3>
+
+    <h4>8.2.1 <code>KycHeader</code></h4>
+    <ul>
+        <li>Left: gradient square with shield icon (represents secure KYC).</li>
+        <li>Center: title (e.g., "KYC Verification") + subtitle (flow description).</li>
+        <li>Right: close icon (X) that cancels flow.</li>
+    </ul>
+
+    <h4>8.2.2 <code>KycStepIndicator</code></h4>
+    <ul>
+        <li>4 steps: <code>Details</code>, <code>Photo</code>, <code>OTP</code>, <code>Done</code>.</li>
+        <li>Circle + connecting line segments.</li>
+        <li>Completed steps: accent color + check icon.</li>
+        <li>Active step: primary color + radio-checked icon.</li>
+        <li>Upcoming steps: grey circles.</li>
+    </ul>
+
+    <h4>8.2.3 <code>KycInfoBanner</code></h4>
+    <ul>
+        <li>Used for:
+            <ul>
+                <li>Existing status info (blue background).</li>
+                <li>Success/info messages (green background).</li>
+                <li>Error messages (red background).</li>
+            </ul>
+        </li>
+        <li>Icon + text, full-width inside card.</li>
+    </ul>
+
+    <h4>8.2.4 <code>KycStatusPill</code></h4>
+    <ul>
+        <li>Small pill at top-left of content area.</li>
+        <li>Shows last emitted event's message (e.g., "User details accepted. Proceed to photo capture.").</li>
+        <li>Helps stakeholders visually correlate UI with event stream.</li>
+    </ul>
+
+    <h4>8.2.5 <code>KycFooter</code></h4>
+    <ul>
+        <li>Divider line + footer row.</li>
+        <li>Left: "Powered by KYC SDK".</li>
+        <li>Right: version label (e.g., <code>v0.0.1 (mock)</code>).</li>
+    </ul>
+
+    <h3>8.3 Step Screens</h3>
+
+    <h4>8.3.1 Basic Details Step</h4>
+    <ul>
+        <li>Title: "Basic Details".</li>
+        <li>Fields:
+            <ul>
+                <li><strong>Full Name</strong> – text input with basic length validation.</li>
+                <li><strong>PAN</strong> – uppercase, maxLength: 10, length validation.</li>
+                <li><strong>Date of Birth</strong> – date picker with age constraint (18+).</li>
+            </ul>
+        </li>
+        <li>Buttons:
+            <ul>
+                <li><strong>Cancel</strong> – cancels the entire flow.</li>
+                <li><strong>Continue</strong> – validates and hits mock <code>submitUserData</code>.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h4>8.3.2 Photo Capture Step</h4>
+    <ul>
+        <li>Card with camera icon and status text.</li>
+        <li>Before capture:
+            <ul>
+                <li>Icon: camera outline.</li>
+                <li>Message: "No photo captured yet."</li>
+                <li>Button: "Capture Photo (Mock)".</li>
+            </ul>
+        </li>
+        <li>After capture:
+            <ul>
+                <li>Icon: check circle (success).</li>
+                <li>Message: "Photo captured (mock). Ready to upload."</li>
+                <li>Button text changes to "Retake Photo (Mock)".</li>
+            </ul>
+        </li>
+        <li>Bottom row:
+            <ul>
+                <li><strong>Back</strong> – go back to Basic Details.</li>
+                <li><strong>Upload & Continue</strong> – calls mock <code>uploadPhoto</code>.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h4>8.3.3 OTP Step</h4>
+    <ul>
+        <li>Title: "Verify OTP".</li>
+        <li>Instruction text: explains masked mobile number and test OTP <code>123456</code>.</li>
+        <li>Single text field:
+            <ul>
+                <li>Max length: 6.</li>
+                <li>Numeric keyboard.</li>
+            </ul>
+        </li>
+        <li>Buttons:
+            <ul>
+                <li><strong>Back</strong> – return to Photo step.</li>
+                <li><strong>Verify & Continue</strong> – calls mock <code>verifyOtp</code>.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h4>8.3.4 Result Step</h4>
+    <ul>
+        <li>Big gradient circle with check icon.</li>
+        <li>Title and subtitle depending on mode (Verify vs Update).</li>
+        <li>Single <strong>Done</strong> button that completes the flow.</li>
+    </ul>
+
+    <!-- 9. HOST APP -->
+    <h2 id="host-app">9. Host App Integration & Demo Screen</h2>
+
+    <h3>9.1 Host App Responsibilities</h3>
+    <ul>
+        <li>Define main <code>MaterialApp</code> and theme.</li>
+        <li>Expose two buttons:
+            <ul>
+                <li>"Start KYC Verification" – uses <code>KycMode.verify</code>.</li>
+                <li>"Start KYC Update" – uses <code>KycMode.update</code> (and triggers existing status mock).</li>
+            </ul>
+        </li>
+        <li>Maintain:
+            <ul>
+                <li><code>_lastResult</code> – last <code>KycResult</code> details.</li>
+                <li><code>_events</code> – list of <code>KycEvent</code> for on-screen log.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <h3>9.2 Demo Layout</h3>
+    <ul>
+        <li>Central card with:
+            <ul>
+                <li>Title: "Standalone KYC SDK Demo".</li>
+                <li>Explanation text of host vs SDK responsibilities.</li>
+                <li>Two primary buttons (Verification / Update).</li>
+                <li>"Last Result" area – shows success flag & message.</li>
+                <li>"SDK Event Log" area – scrollable list of events.</li>
+            </ul>
+        </li>
+        <li>Each event row shows:
+            <ul>
+                <li>Icon (color-coded by event type).</li>
+                <li>Event type name.</li>
+                <li>Message.</li>
+                <li>Timestamp (ISO 8601).</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 10. RUN -->
+    <h2 id="run">10. How to Run the POC</h2>
+
+    <h3>10.1 Prerequisites</h3>
+    <ul>
+        <li>Flutter SDK (3.x+) installed.</li>
+        <li>Android/iOS emulator or physical device configured.</li>
+    </ul>
+
+    <h3>10.2 Commands</h3>
+    <pre class="mono">
+# From project root (kyc_poc_app)
+flutter pub get
+flutter run
+    </pre>
+
+    <h3>10.3 Test Data</h3>
+    <ul>
+        <li><strong>PAN</strong>: any 10-character string (e.g., <code>ABCDE1234F</code>).</li>
+        <li><strong>OTP</strong>:
+            <ul>
+                <li><code>123456</code> ⇒ success.</li>
+                <li>Anything else ⇒ failure.</li>
+            </ul>
+        </li>
+        <li><strong>Photo Step</strong>:
+            <ul>
+                <li>Tap "Capture Photo (Mock)" ⇒ sets captured photo state.</li>
+                <li>Tap "Upload & Continue" ⇒ proceed to OTP step.</li>
+            </ul>
+        </li>
+    </ul>
+
+    <!-- 11. EXTENSIBILITY -->
+    <h2 id="extensibility">11. Extensibility & Next Steps</h2>
+
+    <h3>11.1 Replacing Mocks with Real APIs</h3>
+    <ul>
+        <li>Introduce an HTTP client (e.g., <code>dio</code>) in <code>KycRepository</code>.</li>
+        <li>Convert mock methods to real API calls:
+            <ul>
+                <li>Real PAN validation and KYC status endpoint.</li>
+                <li>Photo upload with multipart requests.</li>
+                <li>OTP send & verify endpoints.</li>
+            </ul>
+        </li>
+        <li>Host app remains unchanged; only SDK internals change.</li>
+    </ul>
+
+    <h3>11.2 Real Camera Integration</h3>
+    <ul>
+        <li>Replace <code>PhotoCaptureStep</code> mock action with:
+            <ul>
+                <li><code>image_picker</code> or <code>camera</code> plugin.</li>
+                <li>Ability to switch between selfie and document capture.</li>
+            </ul>
+        </li>
+        <li>Feed resulting <code>File/Uint8List</code> into <code>uploadPhoto</code> implementation.</li>
+    </ul>
+
+    <h3>11.3 Advanced Features (Future)</h3>
+    <ul>
+        <li>Liveness detection & face match.</li>
+        <li>Multi-step document capture (PAN, Aadhaar, passport, etc.).</li>
+        <li>Multi-tier KYC levels (basic, video-KYC, enhanced KYC).</li>
+        <li>Localization & Right-to-Left language support.</li>
+        <li>Accessibility improvements and WCAG compliance.</li>
+    </ul>
+
+    <div class="footer">
+        KYC SDK Plug & Play – Flutter POC • Implementation & Flow Document
+    </div>
+</div>
+</body>
+</html>
